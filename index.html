@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Menú Ahorro · Valencia</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Menú Ahorro">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+  <style>
+    :root {
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      --bg: #FCF9F4;
+      --fg: #2E2B28;
+      --mut: #7A726B;
+      --card: #FFFFFF;
+      --soft: #F5EFE8;
+      --line: #EAE1D7;
+      --green: #D4F0DF;
+      --green-d: #145A38;
+      --peach: #FCE4D6;
+      --peach-d: #7C3718;
+      --lav: #E6DDF8;
+      --lav-d: #41327A;
+      --gold: #FFF0C2;
+      --gold-d: #6E5000;
+      --lidl: #E3EEFF;
+      --lidl-d: #19458A;
+      --consum: #FFE5D9;
+      --consum-d: #9C320C;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1C1A18; --fg: #F2ECE6; --mut: #A39A92; --card: #262321;
+        --soft: #302C29; --line: #3B3632; color-scheme: dark;
+      }
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(165deg, #F2FAF5 0%, #FCF9F4 45%, #FFF3EC 100%) var(--bg);
+      color: var(--fg);
+      font: 15px/1.4 'Nunito', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (prefers-color-scheme: dark) { body { background: var(--bg); } }
+    #app { max-width: 560px; margin: 0 auto; padding: 16px 13px 64px; }
+    h1, h2, .day-title, .big-num { font-family: 'Fredoka', 'Nunito', sans-serif; }
+    h1 { font-size: 22px; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .sub { font-size: 13px; color: var(--mut); margin: 2px 0 12px; }
+
+    button, select, input {
+      font: inherit; color: var(--fg); background: var(--card);
+      border: 1.5px solid var(--line); border-radius: 13px; padding: 8px 12px;
+      transition: transform 0.1s ease;
+    }
+    button { cursor: pointer; font-weight: 700; }
+    button:active { transform: scale(0.97); }
+
+    .budget-bar {
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 18px;
+      padding: 11px 14px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      box-shadow: 0 3px 10px rgba(80, 60, 40, 0.04);
+    }
+    .big-num { font-size: 21px; font-weight: 600; color: var(--green-d); }
+    @media (prefers-color-scheme: dark) { .big-num { color: #7EE0A8; } }
+    .b-pills { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--soft); padding: 5px; border-radius: 16px;
+      border: 1px solid var(--line); margin-bottom: 12px;
+    }
+    .tabs button {
+      border: 0; background: transparent; padding: 8px 6px;
+      border-radius: 12px; font-size: 13.5px; color: var(--mut);
+    }
+    .tabs button.on {
+      background: var(--card); color: var(--fg);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .toolbar { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .btn-pill { border-radius: 999px; font-size: 12.5px; padding: 6px 12px; }
+    .btn-green { background: var(--green); color: var(--green-d); border-color: #B4E2C7; }
+    .btn-gold { background: var(--gold); color: var(--gold-d); border-color: #F0DA96; }
+    .btn-peach { background: var(--peach); color: var(--peach-d); border-color: #F3C6AE; }
+
+    .day {
+      background: var(--card); border: 1.5px solid var(--line);
+      border-radius: 18px; padding: 12px; margin-bottom: 10px;
+      box-shadow: 0 3px 10px rgba(80, 60, 40, 0.04);
+    }
+    .day-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .day-title { font-size: 16.5px; font-weight: 600; }
+    .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 400px) { .slots { grid-template-columns: 1fr; } }
+
+    .slot {
+      background: var(--soft); border: 1.5px solid var(--line);
+      border-radius: 14px; padding: 9px 10px; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 70px;
+    }
+    .slot:hover { border-color: #C8BBAE; }
+    .slot.prep { background: #F3EEFC; border-color: #D6C7F5; }
+    @media (prefers-color-scheme: dark) { .slot.prep { background: #2D263B; border-color: #463A5E; } }
+
+    .slot-lbl {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.03em; color: var(--mut); display: flex; justify-content: space-between;
+    }
+    .slot-name { font-size: 13.5px; font-weight: 700; margin-top: 4px; line-height: 1.25; }
+    .slot-empty { font-size: 13px; color: var(--mut); font-weight: 600; margin-top: 4px; }
+    .badge {
+      display: inline-block; font-size: 10.5px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; margin-top: 5px; width: fit-content;
+    }
+    .b-prep { background: var(--lav); color: var(--lav-d); }
+    .b-veg { background: var(--green); color: var(--green-d); }
+    .b-eur { background: var(--gold); color: var(--gold-d); }
+
+    .filter-bar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .f-chip { border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+    .f-chip.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+    .cat-box {
+      background: var(--card); border: 1.5px solid var(--line);
+      border-radius: 18px; padding: 12px; margin-bottom: 10px;
+    }
+    .cat-title { font-size: 14px; font-weight: 800; margin: 0 0 8px; color: var(--mut); display: flex; justify-content: space-between; }
+    .item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 4px; border-top: 1px solid var(--line); cursor: pointer; gap: 8px;
+    }
+    .item:first-of-type { border-top: 0; }
+    .item.done span.iname { text-decoration: line-through; opacity: 0.45; }
+    .chk {
+      width: 22px; height: 22px; border-radius: 7px; border: 2px solid #C4B8AC;
+      display: grid; place-items: center; flex-shrink: 0; font-size: 13px; font-weight: 800;
+    }
+    .item.done .chk { background: var(--green); border-color: var(--green-d); color: var(--green-d); }
+    .right-tags { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .price-tag { font-size: 12px; font-weight: 800; color: var(--mut); }
+    .store-tag { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .st-lidl { background: var(--lidl); color: var(--lidl-d); }
+    .st-consum { background: var(--consum); color: var(--consum-d); }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(25, 20, 15, 0.45);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .modal {
+      background: var(--card); width: 100%; max-width: 560px;
+      border-radius: 24px 24px 0 0; padding: 18px 16px 32px;
+      max-height: 86vh; overflow-y: auto; box-shadow: 0 -8px 30px rgba(0,0,0,0.15);
+    }
+    .rec-opt {
+      padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 14px;
+      margin-bottom: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .rec-opt:hover { border-color: var(--green-d); background: var(--soft); }
+    .toggle-prep {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--lav); color: var(--lav-d); padding: 10px 14px;
+      border-radius: 14px; margin-bottom: 10px; font-weight: 700; font-size: 13.5px; gap: 10px;
+    }
+    .disc { font-size: 11.5px; color: var(--mut); text-align: center; margin-top: 14px; }
+    #toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(60px);
+      background: var(--fg); color: var(--bg); padding: 9px 18px; border-radius: 999px;
+      font-weight: 700; font-size: 13.5px; opacity: 0; transition: 0.25s; pointer-events: none; z-index: 99;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>🥗 Menú Ahorro · Valencia</h1>
+    <div class="sub">51 recetas Veg/Veggie · Cena + Tuppers trabajo + Mamá · Consum & Lidl</div>
+
+    <div class="budget-bar" id="budgetBar"></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="view"></div>
+    <div class="disc">Precios orientativos en Consum y Lidl Valencia. El modo Meal Prep multiplica x3 (cena generosa + 2 tuppers trabajo + 1 ración mamá).</div>
+  </div>
+  <div id="modalRoot"></div>
+  <div id="toast"></div>
+
+  <script>
+    var DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+    // 51 RECETAS (Base calculada para 2 raciones; Meal Prep multiplica x3 = 6 raciones generosas)
+    var DEFAULT_RECIPES = [
+      // Especial favorita: Croquetas de sobrasada vegana casera de Gloria Carrión
+      { id: 'r51', name: 'Croquetas de sobrasada vegana casera (Gloria Carrión)', diet: 'Vegano', ings: [
+        { n: 'Tomates secos en aceite (bote)', q: 1, u: 'bote', p: 1.85, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Pipas de girasol crudas o almendra', q: 50, u: 'g', p: 0.35, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Pimentón de la Vera dulce/picante y comino', q: 1, u: 'ud', p: 0.25, cat: 'Despensa', st: 'Consum' },
+        { n: 'Bebida de soja sin azúcar', q: 400, u: 'ml', p: 0.45, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Harina de trigo / maicena', q: 80, u: 'g', p: 0.20, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Pan rallado grueso / panko', q: 100, u: 'g', p: 0.35, cat: 'Despensa', st: 'Consum' }
+      ]},
+
+      // 1-14: Platos con Heura, Garden Gourmet y Vemondo (listos para sartén/airfryer)
+      { id: 'r1', name: 'Bocados mediterráneos Heura con arroz basmati y calabacín', diet: 'Vegano', ings: [
+        { n: 'Bocados mediterráneos Heura', q: 1, u: 'envase', p: 3.49, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Calabacín', q: 1, u: 'ud', p: 0.65, cat: 'Frutería', st: 'Consum' },
+        { n: 'Arroz basmati', q: 160, u: 'g', p: 0.40, cat: 'Despensa', st: 'Lidl' }
+      ]},
+      { id: 'r2', name: 'Fajitas de tiras estilo pollo Garden Gourmet y pimientos', diet: 'Vegano', ings: [
+        { n: 'Tiras estilo pollo Garden Gourmet', q: 1, u: 'envase', p: 3.29, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Tortillas de trigo', q: 1, u: 'paquete', p: 1.15, cat: 'Panadería', st: 'Lidl' },
+        { n: 'Pimiento rojo y verde', q: 2, u: 'uds', p: 1.10, cat: 'Frutería', st: 'Consum' },
+        { n: 'Aguacate', q: 1, u: 'ud', p: 1.15, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r3', name: 'Burgers Sensational Garden Gourmet con patatas al horno y ensalada', diet: 'Vegano', ings: [
+        { n: 'Sensational Burger Garden Gourmet (pack 2)', q: 1, u: 'pack', p: 3.45, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Pan de hamburguesa brioche/integral', q: 2, u: 'uds', p: 0.85, cat: 'Panadería', st: 'Lidl' },
+        { n: 'Patatas para gajos', q: 2, u: 'uds', p: 0.55, cat: 'Frutería', st: 'Consum' },
+        { n: 'Brotes tiernos bolsa', q: 0.5, u: 'bolsa', p: 0.60, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r4', name: 'Burgers Next Level / Vemondo con queso cheddar vegano y boniato', diet: 'Vegano', ings: [
+        { n: 'Burgers veganas Vemondo (pack 2)', q: 1, u: 'pack', p: 2.29, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Pan de hamburguesa', q: 2, u: 'uds', p: 0.70, cat: 'Panadería', st: 'Lidl' },
+        { n: 'Lonchas veganas estilo cheddar Vemondo', q: 0.5, u: 'paquete', p: 0.90, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Boniato asado', q: 1, u: 'ud', p: 0.75, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r5', name: 'Albóndigas veganas Garden Gourmet en salsa de tomate y pasta', diet: 'Vegano', ings: [
+        { n: 'Albóndigas veganas Garden Gourmet', q: 1, u: 'envase', p: 3.35, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Espaguetis o macarrones', q: 200, u: 'g', p: 0.35, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Tomate frito estilo casero', q: 250, u: 'g', p: 0.65, cat: 'Despensa', st: 'Consum' }
+      ]},
+      { id: 'r6', name: 'Salchichas veganas Heura / Vemondo con puré de patata y cebolla', diet: 'Vegano', ings: [
+        { n: 'Salchichas veganas (Heura o Vemondo)', q: 1, u: 'pack', p: 2.49, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Patatas', q: 3, u: 'uds', p: 0.75, cat: 'Frutería', st: 'Consum' },
+        { n: 'Cebolla dulce', q: 1, u: 'ud', p: 0.35, cat: 'Frutería', st: 'Consum' },
+        { n: 'Bebida vegetal sin azúcar', q: 100, u: 'ml', p: 0.20, cat: 'Despensa', st: 'Lidl' }
+      ]},
+      { id: 'r7', name: 'Nuggets veganos (Heura / Vemondo) con ensalada César y picatostes', diet: 'Vegano', ings: [
+        { n: 'Nuggets veganos (Heura o Vemondo)', q: 1, u: 'caja', p: 2.69, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Cogollos de lechuga o romana', q: 2, u: 'uds', p: 1.10, cat: 'Frutería', st: 'Consum' },
+        { n: 'Yogur natural soja (para salsa)', q: 1, u: 'ud', p: 0.45, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Tomates cherry', q: 0.5, u: 'bandeja', p: 0.75, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r8', name: 'Escalope empanado vegano Garden Gourmet con pisto manchego', diet: 'Vegano', ings: [
+        { n: 'Filetes empanados Garden Gourmet (pack 2)', q: 1, u: 'pack', p: 3.39, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Pisto de verduras (bote o fresco)', q: 1, u: 'bote', p: 1.45, cat: 'Despensa', st: 'Consum' },
+        { n: 'Arroz blanco o patatas', q: 150, u: 'g', p: 0.35, cat: 'Despensa', st: 'Lidl' }
+      ]},
+      { id: 'r9', name: 'Bocados especiados Heura con cuscús, pasas y garbanzos', diet: 'Vegano', ings: [
+        { n: 'Bocados especiados Heura', q: 1, u: 'envase', p: 3.49, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Cuscús', q: 160, u: 'g', p: 0.45, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Garbanzos cocidos', q: 0.5, u: 'bote', p: 0.45, cat: 'Despensa', st: 'Consum' },
+        { n: 'Calabacín', q: 1, u: 'ud', p: 0.65, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r10', name: 'Picada vegana (Heura / Garden Gourmet) a la boloñesa con pasta', diet: 'Vegano', ings: [
+        { n: 'Picada vegana (Heura o Garden Gourmet)', q: 1, u: 'envase', p: 3.29, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Pasta integral', q: 200, u: 'g', p: 0.45, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Tomate triturado', q: 300, u: 'g', p: 0.55, cat: 'Despensa', st: 'Consum' },
+        { n: 'Zanahoria y cebolla', q: 2, u: 'uds', p: 0.55, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r11', name: 'Tacos de picada vegana con alubias negras, maíz y guacamole', diet: 'Vegano', ings: [
+        { n: 'Picada vegana Vemondo / Garden Gourmet', q: 1, u: 'envase', p: 2.59, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Tortillas de maíz o trigo', q: 1, u: 'paquete', p: 1.15, cat: 'Panadería', st: 'Lidl' },
+        { n: 'Alubias negras cocidas', q: 0.5, u: 'bote', p: 0.50, cat: 'Despensa', st: 'Consum' },
+        { n: 'Aguacate', q: 1, u: 'ud', p: 1.15, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r12', name: 'Gyozas de verduras (airfryer/plancha) con salteado asiático', diet: 'Vegano', ings: [
+        { n: 'Gyozas de verduras congeladas', q: 1, u: 'bolsa', p: 2.49, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Salteado de verduras asiático', q: 1, u: 'bolsa', p: 1.45, cat: 'Frutería', st: 'Consum' },
+        { n: 'Salsa de soja', q: 1, u: 'chorrito', p: 0.20, cat: 'Despensa', st: 'Lidl' }
+      ]},
+      { id: 'r13', name: 'Falafel listo para hornear con hummus, pita y tabulé', diet: 'Vegano', ings: [
+        { n: 'Falafel refrigerado Vemondo / Consum', q: 1, u: 'envase', p: 1.99, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Hummus clásico o aguacate', q: 1, u: 'tarrina', p: 1.25, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Pan de pita', q: 1, u: 'paquete', p: 1.15, cat: 'Panadería', st: 'Lidl' },
+        { n: 'Pepino y tomate', q: 2, u: 'uds', p: 0.90, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r14', name: 'Wok de tiras veganas con brócoli, zanahoria y tallarines', diet: 'Vegano', ings: [
+        { n: 'Tiras veganas Vemondo / Heura', q: 1, u: 'envase', p: 2.49, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Tallarines o fideos', q: 180, u: 'g', p: 0.45, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Brócoli', q: 1, u: 'unidad', p: 1.35, cat: 'Frutería', st: 'Consum' },
+        { n: 'Zanahorias', q: 2, u: 'uds', p: 0.40, cat: 'Frutería', st: 'Consum' }
+      ]},
+
+      // 15-24: Legumbres y cuchara (súper ahorro)
+      { id: 'r15', name: 'Curry de garbanzos, espinacas y leche de coco', diet: 'Vegano', ings: [
+        { n: 'Garbanzos cocidos (bote 400g)', q: 1, u: 'bote', p: 0.85, cat: 'Despensa', st: 'Consum' },
+        { n: 'Leche de coco lata', q: 1, u: 'lata', p: 1.35, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Espinacas frescas bolsa', q: 1, u: 'bolsa', p: 1.25, cat: 'Frutería', st: 'Consum' },
+        { n: 'Tomate triturado', q: 200, u: 'g', p: 0.45, cat: 'Despensa', st: 'Consum' },
+        { n: 'Arroz basmati', q: 160, u: 'g', p: 0.40, cat: 'Despensa', st: 'Lidl' }
+      ]},
+      { id: 'r16', name: 'Lentejas estofadas con calabaza y boniato', diet: 'Vegano', ings: [
+        { n: 'Lentejas pardinas cocidas', q: 1, u: 'bote', p: 0.85, cat: 'Despensa', st: 'Consum' },
+        { n: 'Calabaza troceada', q: 250, u: 'g', p: 0.90, cat: 'Frutería', st: 'Consum' },
+        { n: 'Boniato', q: 1, u: 'ud', p: 0.75, cat: 'Frutería', st: 'Consum' },
+        { n: 'Pimiento rojo', q: 1, u: 'ud', p: 0.70, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r17', name: 'Potaje rápido de garbanzos con acelgas y patata', diet: 'Vegano', ings: [
+        { n: 'Garbanzos cocidos', q: 1, u: 'bote', p: 0.85, cat: 'Despensa', st: 'Consum' },
+        { n: 'Acelgas frescas', q: 1, u: 'manojo', p: 1.30, cat: 'Frutería', st: 'Consum' },
+        { n: 'Patatas', q: 2, u: 'uds', p: 0.50, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r18', name: 'Chili sin carne con alubias rojas, maíz y arroz', diet: 'Vegano', ings: [
+        { n: 'Alubias rojas cocidas', q: 1, u: 'bote', p: 0.90, cat: 'Despensa', st: 'Consum' },
+        { n: 'Tomate triturado', q: 300, u: 'g', p: 0.55, cat: 'Despensa', st: 'Consum' },
+        { n: 'Maíz dulce lata', q: 1, u: 'lata', p: 0.65, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Arroz largo', q: 160, u: 'g', p: 0.30, cat: 'Despensa', st: 'Lidl' }
+      ]},
+      { id: 'r19', name: 'Dhal de lentejas rojas con cúrcuma y leche de coco', diet: 'Vegano', ings: [
+        { n: 'Lentejas rojas secas', q: 180, u: 'g', p: 0.75, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Leche de coco lata', q: 0.5, u: 'lata', p: 0.70, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Tomate triturado', q: 200, u: 'g', p: 0.40, cat: 'Despensa', st: 'Consum' },
+        { n: 'Arroz basmati', q: 150, u: 'g', p: 0.38, cat: 'Despensa', st: 'Lidl' }
+      ]},
+      { id: 'r20', name: 'Alubias blancas estofadas con champiñones y pimentón', diet: 'Vegano', ings: [
+        { n: 'Alubias blancas cocidas', q: 1, u: 'bote', p: 0.85, cat: 'Despensa', st: 'Consum' },
+        { n: 'Champiñones laminados', q: 200, u: 'g', p: 1.35, cat: 'Frutería', st: 'Consum' },
+        { n: 'Zanahorias', q: 2, u: 'uds', p: 0.40, cat: 'Frutería', st: 'Consum' },
+        { n: 'Cebolla', q: 1, u: 'ud', p: 0.30, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r21', name: 'Estofado de alubias negras con batata y espinacas', diet: 'Vegano', ings: [
+        { n: 'Alubias negras cocidas', q: 1, u: 'bote', p: 0.95, cat: 'Despensa', st: 'Consum' },
+        { n: 'Boniato / Batata', q: 1, u: 'ud', p: 0.80, cat: 'Frutería', st: 'Consum' },
+        { n: 'Espinacas frescas', q: 100, u: 'g', p: 0.85, cat: 'Frutería', st: 'Consum' },
+        { n: 'Tomate frito', q: 150, u: 'g', p: 0.45, cat: 'Despensa', st: 'Consum' }
+      ]},
+      { id: 'r22', name: 'Ensalada templada de lentejas, queso feta y calabacín', diet: 'Vegetariano', ings: [
+        { n: 'Lentejas cocidas', q: 1, u: 'bote', p: 0.85, cat: 'Despensa', st: 'Consum' },
+        { n: 'Queso Feta', q: 100, u: 'g', p: 1.10, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Calabacín', q: 1, u: 'ud', p: 0.65, cat: 'Frutería', st: 'Consum' },
+        { n: 'Tomates cherry', q: 0.5, u: 'bandeja', p: 0.75, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r23', name: 'Garbanzos con tomate, comino y huevo poché', diet: 'Vegetariano', ings: [
+        { n: 'Garbanzos cocidos', q: 1, u: 'bote', p: 0.85, cat: 'Despensa', st: 'Consum' },
+        { n: 'Tomate triturado', q: 300, u: 'g', p: 0.55, cat: 'Despensa', st: 'Consum' },
+        { n: 'Huevos camperos', q: 4, u: 'uds', p: 1.15, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Pan de barra', q: 1, u: 'ud', p: 0.65, cat: 'Panadería', st: 'Consum' }
+      ]},
+      { id: 'r24', name: 'Bowl de hummus comprado con champiñones salteados y pan pita', diet: 'Vegano', ings: [
+        { n: 'Hummus tarrina', q: 1, u: 'tarrina', p: 1.25, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Champiñones laminados', q: 250, u: 'g', p: 1.40, cat: 'Frutería', st: 'Consum' },
+        { n: 'Pan de pita', q: 1, u: 'paquete', p: 1.15, cat: 'Panadería', st: 'Lidl' }
+      ]},
+
+      // 25-32: Tofu y queso Halloumi (súper rápidos)
+      { id: 'r25', name: 'Tofu ahumado salteado con brócoli y sésamo', diet: 'Vegano', ings: [
+        { n: 'Tofu ahumado Vemondo', q: 1, u: 'bloque', p: 1.79, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Brócoli', q: 1, u: 'unidad', p: 1.35, cat: 'Frutería', st: 'Consum' },
+        { n: 'Zanahorias', q: 2, u: 'uds', p: 0.40, cat: 'Frutería', st: 'Consum' },
+        { n: 'Arroz o fideos', q: 160, u: 'g', p: 0.40, cat: 'Despensa', st: 'Lidl' }
+      ]},
+      { id: 'r26', name: 'Tofu al curry verde con judías verdes y arroz', diet: 'Vegano', ings: [
+        { n: 'Tofu firme natural', q: 1, u: 'bloque', p: 1.65, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Judías verdes redondas', q: 200, u: 'g', p: 1.10, cat: 'Frutería', st: 'Consum' },
+        { n: 'Leche de coco lata', q: 0.5, u: 'lata', p: 0.70, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Arroz jazmín', q: 160, u: 'g', p: 0.40, cat: 'Despensa', st: 'Lidl' }
+      ]},
+      { id: 'r27', name: 'Revuelto de tofu con espárragos trigueros y champiñones', diet: 'Vegano', ings: [
+        { n: 'Tofu natural', q: 1, u: 'bloque', p: 1.65, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Espárragos trigueros manojo', q: 1, u: 'manojo', p: 1.60, cat: 'Frutería', st: 'Consum' },
+        { n: 'Champiñones', q: 150, u: 'g', p: 0.90, cat: 'Frutería', st: 'Consum' },
+        { n: 'Pan integral tostado', q: 4, u: 'rebanadas', p: 0.50, cat: 'Panadería', st: 'Lidl' }
+      ]},
+      { id: 'r28', name: 'Tofu glaseado en soja y naranja con arroz integral', diet: 'Vegano', ings: [
+        { n: 'Tofu firme', q: 1, u: 'bloque', p: 1.65, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Naranjas de Valencia', q: 2, u: 'uds', p: 0.60, cat: 'Frutería', st: 'Consum' },
+        { n: 'Arroz integral', q: 160, u: 'g', p: 0.35, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Calabacín', q: 1, u: 'ud', p: 0.65, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r29', name: 'Pad Thai vegano con tofu, cacahuetes y lima', diet: 'Vegano', ings: [
+        { n: 'Tallarines de arroz', q: 180, u: 'g', p: 1.15, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Tofu firme', q: 1, u: 'bloque', p: 1.65, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Cacahuetes tostados', q: 40, u: 'g', p: 0.35, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Zanahoria y cebolleta', q: 2, u: 'uds', p: 0.65, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r30', name: 'Bowl mediterráneo con queso Halloumi, quinoa y aguacate', diet: 'Vegetariano', ings: [
+        { n: 'Queso Halloumi', q: 1, u: 'paquete', p: 2.39, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Quinoa', q: 150, u: 'g', p: 0.75, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Aguacate', q: 1, u: 'ud', p: 1.15, cat: 'Frutería', st: 'Consum' },
+        { n: 'Tomates cherry y pepino', q: 1, u: 'pack', p: 1.35, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r31', name: 'Wrap caliente de queso Halloumi, hummus y espinacas', diet: 'Vegetariano', ings: [
+        { n: 'Queso Halloumi', q: 1, u: 'paquete', p: 2.39, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Tortillas de trigo', q: 1, u: 'paquete', p: 1.15, cat: 'Panadería', st: 'Lidl' },
+        { n: 'Hummus tarrina', q: 0.5, u: 'tarrina', p: 0.65, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Espinacas frescas', q: 80, u: 'g', p: 0.70, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r32', name: 'Tempeh o tofu marinado a la plancha con verduras asadas', diet: 'Vegano', ings: [
+        { n: 'Tofu ahumado / Tempeh', q: 1, u: 'bloque', p: 1.85, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Pimiento rojo y calabacín', q: 2, u: 'uds', p: 1.25, cat: 'Frutería', st: 'Consum' },
+        { n: 'Patatas baby', q: 250, u: 'g', p: 0.70, cat: 'Frutería', st: 'Consum' }
+      ]},
+
+      // 33-41: Pastas y arroces rápidos
+      { id: 'r33', name: 'Espaguetis con pesto verde (bote) y tomates cherry asados', diet: 'Vegetariano', ings: [
+        { n: 'Espaguetis', q: 200, u: 'g', p: 0.35, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Salsa pesto (bote)', q: 0.5, u: 'bote', p: 0.85, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Tomates cherry', q: 1, u: 'bandeja', p: 1.25, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r34', name: 'Arroz caldoso de verduras de la huerta valenciana', diet: 'Vegano', ings: [
+        { n: 'Arroz redondo', q: 180, u: 'g', p: 0.35, cat: 'Despensa', st: 'Consum' },
+        { n: 'Alcachofas o judías verdes', q: 200, u: 'g', p: 1.25, cat: 'Frutería', st: 'Consum' },
+        { n: 'Coliflor', q: 200, u: 'g', p: 0.75, cat: 'Frutería', st: 'Consum' },
+        { n: 'Tomate triturado', q: 150, u: 'g', p: 0.35, cat: 'Despensa', st: 'Consum' }
+      ]},
+      { id: 'r35', name: 'Macarrones con salsa cremosa de calabaza y salvia', diet: 'Vegano', ings: [
+        { n: 'Macarrones', q: 200, u: 'g', p: 0.35, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Calabaza troceada', q: 250, u: 'g', p: 0.90, cat: 'Frutería', st: 'Consum' },
+        { n: 'Bebida de soja o avena', q: 150, u: 'ml', p: 0.25, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Cebolla', q: 1, u: 'ud', p: 0.30, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r36', name: 'Arroz tres delicias vegano con guisantes y taquitos de tofu', diet: 'Vegano', ings: [
+        { n: 'Arroz largo', q: 180, u: 'g', p: 0.30, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Guisantes congelados', q: 120, u: 'g', p: 0.45, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Zanahorias', q: 2, u: 'uds', p: 0.40, cat: 'Frutería', st: 'Consum' },
+        { n: 'Tofu ahumado (medio bloque)', q: 0.5, u: 'bloque', p: 0.90, cat: 'Refrigerados', st: 'Lidl' }
+      ]},
+      { id: 'r37', name: 'Pasta con brócoli, ajo tostado y queso rallado/levadura', diet: 'Vegetariano', ings: [
+        { n: 'Pasta corta (penne/fusilli)', q: 200, u: 'g', p: 0.35, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Brócoli', q: 1, u: 'ud', p: 1.35, cat: 'Frutería', st: 'Consum' },
+        { n: 'Queso rallado', q: 60, u: 'g', p: 0.65, cat: 'Refrigerados', st: 'Lidl' }
+      ]},
+      { id: 'r38', name: 'Risotto cremoso de champiñones y puerro', diet: 'Vegetariano', ings: [
+        { n: 'Arroz redondo', q: 180, u: 'g', p: 0.45, cat: 'Despensa', st: 'Consum' },
+        { n: 'Champiñones frescos', q: 250, u: 'g', p: 1.40, cat: 'Frutería', st: 'Consum' },
+        { n: 'Puerro', q: 1, u: 'ud', p: 0.55, cat: 'Frutería', st: 'Consum' },
+        { n: 'Queso rallado', q: 60, u: 'g', p: 0.65, cat: 'Refrigerados', st: 'Lidl' }
+      ]},
+      { id: 'r39', name: 'Fideuá de verduras con alcachofas y pimiento', diet: 'Vegano', ings: [
+        { n: 'Fideos de fideuá', q: 200, u: 'g', p: 0.55, cat: 'Despensa', st: 'Consum' },
+        { n: 'Pimiento rojo y verde', q: 2, u: 'uds', p: 1.10, cat: 'Frutería', st: 'Consum' },
+        { n: 'Calabacín', q: 1, u: 'ud', p: 0.65, cat: 'Frutería', st: 'Consum' },
+        { n: 'Tomate triturado', q: 150, u: 'g', p: 0.35, cat: 'Despensa', st: 'Consum' }
+      ]},
+      { id: 'r40', name: 'Tallarines salteados con col, zanahoria y salsa teriyaki', diet: 'Vegano', ings: [
+        { n: 'Tallarines o espaguetis', q: 200, u: 'g', p: 0.35, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Repollo / Col blanca', q: 200, u: 'g', p: 0.55, cat: 'Frutería', st: 'Consum' },
+        { n: 'Zanahorias', q: 2, u: 'uds', p: 0.40, cat: 'Frutería', st: 'Consum' },
+        { n: 'Salsa de soja', q: 1, u: 'chorrito', p: 0.20, cat: 'Despensa', st: 'Lidl' }
+      ]},
+      { id: 'r41', name: 'Raviolis o tortellinis de espinacas y ricotta con tomate', diet: 'Vegetariano', ings: [
+        { n: 'Pasta fresca rellena (espinacas/queso)', q: 1, u: 'paquete', p: 1.79, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Tomate frito estilo casero', q: 200, u: 'g', p: 0.55, cat: 'Despensa', st: 'Consum' },
+        { n: 'Queso rallado', q: 40, u: 'g', p: 0.45, cat: 'Refrigerados', st: 'Lidl' }
+      ]},
+
+      // 42-50: Cremas, tortillas, pizzas y cenas expres
+      { id: 'r42', name: 'Crema de calabacín y puerro con picatostes y huevo duro', diet: 'Vegetariano', ings: [
+        { n: 'Calabacines', q: 2, u: 'uds', p: 1.25, cat: 'Frutería', st: 'Consum' },
+        { n: 'Puerros', q: 2, u: 'uds', p: 0.95, cat: 'Frutería', st: 'Consum' },
+        { n: 'Patata', q: 1, u: 'ud', p: 0.30, cat: 'Frutería', st: 'Consum' },
+        { n: 'Huevos camperos', q: 4, u: 'uds', p: 1.15, cat: 'Refrigerados', st: 'Consum' }
+      ]},
+      { id: 'r43', name: 'Crema de calabaza asada con leche de coco y garbanzos', diet: 'Vegano', ings: [
+        { n: 'Calabaza', q: 400, u: 'g', p: 1.35, cat: 'Frutería', st: 'Consum' },
+        { n: 'Leche de coco', q: 0.5, u: 'lata', p: 0.70, cat: 'Despensa', st: 'Lidl' },
+        { n: 'Garbanzos cocidos', q: 0.5, u: 'bote', p: 0.45, cat: 'Despensa', st: 'Consum' }
+      ]},
+      { id: 'r44', name: 'Berenjenas rellenas de picada vegana y gratinado', diet: 'Vegano', ings: [
+        { n: 'Berenjenas grandes', q: 2, u: 'uds', p: 1.30, cat: 'Frutería', st: 'Consum' },
+        { n: 'Picada vegana (Heura o Vemondo)', q: 0.5, u: 'envase', p: 1.45, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Tomate triturado', q: 200, u: 'g', p: 0.40, cat: 'Despensa', st: 'Consum' }
+      ]},
+      { id: 'r45', name: 'Tortilla jugosa de calabacín, cebolla y queso', diet: 'Vegetariano', ings: [
+        { n: 'Huevos camperos', q: 5, u: 'uds', p: 1.40, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Calabacín', q: 1, u: 'ud', p: 0.65, cat: 'Frutería', st: 'Consum' },
+        { n: 'Cebolla', q: 1, u: 'ud', p: 0.30, cat: 'Frutería', st: 'Consum' },
+        { n: 'Queso mozzarella rallado', q: 60, u: 'g', p: 0.65, cat: 'Refrigerados', st: 'Lidl' }
+      ]},
+      { id: 'r46', name: 'Shakshuka de verduras con pan de masa madre', diet: 'Vegetariano', ings: [
+        { n: 'Tomate triturado', q: 400, u: 'g', p: 0.70, cat: 'Despensa', st: 'Consum' },
+        { n: 'Huevos camperos', q: 4, u: 'uds', p: 1.15, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Pimiento rojo', q: 1, u: 'ud', p: 0.70, cat: 'Frutería', st: 'Consum' },
+        { n: 'Pan masa madre', q: 1, u: 'ud', p: 1.39, cat: 'Panadería', st: 'Lidl' }
+      ]},
+      { id: 'r47', name: 'Quesadillas de espinacas, champiñones y queso', diet: 'Vegetariano', ings: [
+        { n: 'Tortillas de trigo', q: 1, u: 'paquete', p: 1.15, cat: 'Panadería', st: 'Lidl' },
+        { n: 'Espinacas frescas', q: 100, u: 'g', p: 0.85, cat: 'Frutería', st: 'Consum' },
+        { n: 'Champiñones', q: 150, u: 'g', p: 0.90, cat: 'Frutería', st: 'Consum' },
+        { n: 'Queso rallado mozzarella', q: 100, u: 'g', p: 0.95, cat: 'Refrigerados', st: 'Lidl' }
+      ]},
+      { id: 'r48', name: 'Tostas de aguacate, hummus y tomates cherry', diet: 'Vegano', ings: [
+        { n: 'Pan hogaza semillas', q: 1, u: 'ud', p: 1.45, cat: 'Panadería', st: 'Lidl' },
+        { n: 'Aguacate', q: 1, u: 'ud', p: 1.15, cat: 'Frutería', st: 'Consum' },
+        { n: 'Hummus tarrina', q: 0.5, u: 'tarrina', p: 0.65, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Tomates cherry', q: 0.5, u: 'bandeja', p: 0.75, cat: 'Frutería', st: 'Consum' }
+      ]},
+      { id: 'r49', name: 'Ensalada completa de patata, judías verdes, aceitunas y huevo', diet: 'Vegetariano', ings: [
+        { n: 'Patatas', q: 3, u: 'uds', p: 0.75, cat: 'Frutería', st: 'Consum' },
+        { n: 'Judías verdes', q: 200, u: 'g', p: 1.10, cat: 'Frutería', st: 'Consum' },
+        { n: 'Huevos camperos', q: 4, u: 'uds', p: 1.15, cat: 'Refrigerados', st: 'Consum' },
+        { n: 'Aceitunas negras', q: 1, u: 'lata', p: 0.85, cat: 'Despensa', st: 'Consum' }
+      ]},
+      { id: 'r50', name: 'Pizza casera rápida con base integral, tiras veganas y verduras', diet: 'Vegano', ings: [
+        { n: 'Base de pizza integral', q: 1, u: 'ud', p: 1.35, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Tomate triturado', q: 150, u: 'g', p: 0.35, cat: 'Despensa', st: 'Consum' },
+        { n: 'Tiras veganas Vemondo / Heura', q: 0.5, u: 'envase', p: 1.45, cat: 'Refrigerados', st: 'Lidl' },
+        { n: 'Champiñones y pimiento', q: 1, u: 'pack', p: 1.25, cat: 'Frutería', st: 'Consum' }
+      ]}
+    ];
+
+    // Multiplicador Meal Prep: x3 (cena generosa hoy + 2 tuppers trabajo + 1 ración mamá mañana = ~6 raciones)
+    var PREP_MULT = 3;
+
+    var state = {
+      tab: 'menu',
+      recipes: JSON.parse(localStorage.getItem('mv51c_recipes') || 'null') || DEFAULT_RECIPES,
+      plan: JSON.parse(localStorage.getItem('mv51c_plan') || '{}'),
+      checked: JSON.parse(localStorage.getItem('mv51c_checked') || '{}'),
+      extras: JSON.parse(localStorage.getItem('mv51c_extras') || '[]'),
+      storeFilter: 'all',
+      dietFilter: 'all',
+      search: '',
+      modal: null,
+      prepFlag: true
+    };
+
+    function saveState() {
+      localStorage.setItem('mv51c_recipes', JSON.stringify(state.recipes));
+      localStorage.setItem('mv51c_plan', JSON.stringify(state.plan));
+      localStorage.setItem('mv51c_checked', JSON.stringify(state.checked));
+      localStorage.setItem('mv51c_extras', JSON.stringify(state.extras));
+    }
+
+    function toast(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(function() { el.classList.remove('show'); }, 2400);
+    }
+
+    function getRecipe(rid) {
+      return state.recipes.find(function(r) { return r.id === rid; });
+    }
+
+    function recipeCost(r) {
+      return r.ings.reduce(function(acc, i) { return acc + (i.p || 0); }, 0);
+    }
+
+    function fmtEur(n) {
+      return n.toFixed(2).replace('.', ',') + ' €';
+    }
+
+    function assignMeal(dayIdx, slot, rid, prepNext) {
+      if (!state.plan[dayIdx]) state.plan[dayIdx] = {};
+      state.plan[dayIdx][slot] = { rid: rid, prepNext: !!prepNext };
+
+      if (slot === 'cena' && dayIdx < 6) {
+        if (!state.plan[dayIdx + 1]) state.plan[dayIdx + 1] = {};
+        if (prepNext) {
+          state.plan[dayIdx + 1].comida = { rid: rid, isLeftoverOf: dayIdx };
+        } else if (state.plan[dayIdx + 1].comida && state.plan[dayIdx + 1].comida.isLeftoverOf === dayIdx) {
+          delete state.plan[dayIdx + 1].comida;
+        }
+      }
+      saveState();
+      state.modal = null;
+      render();
+      toast(prepNext && slot === 'cena' && dayIdx < 6 ? '🍱 Cena + Tuppers trabajo + Mamá añadidos' : '✅ Plato guardado');
+    }
+
+    function clearMeal(dayIdx, slot) {
+      if (state.plan[dayIdx]) {
+        delete state.plan[dayIdx][slot];
+        if (slot === 'cena' && dayIdx < 6 && state.plan[dayIdx + 1] && state.plan[dayIdx + 1].comida && state.plan[dayIdx + 1].comida.isLeftoverOf === dayIdx) {
+          delete state.plan[dayIdx + 1].comida;
+        }
+      }
+      saveState();
+      state.modal = null;
+      render();
+    }
+
+    function autoFillWeek(ultraCheap) {
+      var pool = state.recipes.slice();
+      if (ultraCheap) {
+        pool.sort(function(a, b) { return recipeCost(a) - recipeCost(b); });
+        pool = pool.slice(0, 18).sort(function() { return 0.5 - Math.random(); });
+      } else {
+        pool.sort(function() { return 0.5 - Math.random(); });
+      }
+      var pIdx = 0;
+      state.plan = {};
+      for (var d = 0; d < 4; d++) {
+        var r = pool[pIdx++ % pool.length];
+        if (!state.plan[d]) state.plan[d] = {};
+        state.plan[d].cena = { rid: r.id, prepNext: true };
+        if (!state.plan[d + 1]) state.plan[d + 1] = {};
+        state.plan[d + 1].comida = { rid: r.id, isLeftoverOf: d };
+      }
+      state.plan[0].comida = { rid: pool[pIdx++ % pool.length].id, prepNext: false };
+      state.plan[4].cena = { rid: pool[pIdx++ % pool.length].id, prepNext: false };
+      state.plan[5].comida = { rid: pool[pIdx++ % pool.length].id, prepNext: false };
+      state.plan[6].comida = { rid: pool[pIdx++ % pool.length].id, prepNext: false };
+      saveState();
+      render();
+      toast(ultraCheap ? '💸 Semana Ultra-Ahorro lista' : '✨ Semana Meal Prep generada');
+    }
+
+    function buildShoppingList() {
+      var map = {};
+      var totalRaciones = 0;
+
+      for (var d = 0; d < 7; d++) {
+        var day = state.plan[d];
+        if (!day) continue;
+        ['comida', 'cena'].forEach(function(slot) {
+          var entry = day[slot];
+          if (!entry || !entry.rid) return;
+
+          if (entry.isLeftoverOf !== undefined && entry.isLeftoverOf !== null) {
+            totalRaciones += 3;
+            return;
+          }
+
+          var rec = getRecipe(entry.rid);
+          if (!rec) return;
+          var isPrep = (slot === 'cena' && entry.prepNext && d < 6);
+          var mult = isPrep ? PREP_MULT : 1;
+          totalRaciones += isPrep ? 3 : 2;
+
+          rec.ings.forEach(function(ing) {
+            var key = ing.n.toLowerCase().trim() + '|' + ing.u;
+            if (!map[key]) {
+              map[key] = { key: key, n: ing.n, q: 0, u: ing.u, p: 0, cat: ing.cat, st: ing.st };
+            }
+            map[key].q = Math.round((map[key].q + ing.q * mult) * 10) / 10;
+            map[key].p += ((ing.p || 0) * mult);
+          });
+        });
+      }
+
+      state.extras.forEach(function(ex, idx) {
+        var key = 'extra_' + idx + '_' + ex.n;
+        map[key] = { key: key, n: ex.n, q: '', u: '', p: ex.p || 0, cat: 'Extras', st: ex.st, isExtra: idx };
+      });
+
+      var list = Object.values(map);
+      var totalCost = list.reduce(function(s, i) { return s + i.p; }, 0);
+      var consumCost = list.filter(function(i) { return i.st === 'Consum'; }).reduce(function(s, i) { return s + i.p; }, 0);
+      var lidlCost = list.filter(function(i) { return i.st === 'Lidl'; }).reduce(function(s, i) { return s + i.p; }, 0);
+
+      return { items: list, totalCost: totalCost, consumCost: consumCost, lidlCost: lidlCost, totalRaciones: totalRaciones };
+    }
+
+    function renderBudgetBar(shop) {
+      var perMeal = shop.totalRaciones > 0 ? (shop.totalCost / shop.totalRaciones) : 0;
+      document.getElementById('budgetBar').innerHTML =
+        '<div>' +
+          '<div style="font-size:11.5px;font-weight:800;color:var(--mut)">COSTE SEMANAL ESTIMADO</div>' +
+          '<div class="big-num">' + fmtEur(shop.totalCost) + ' <span style="font-size:12.5px;font-weight:700;color:var(--mut)">(' + fmtEur(perMeal) + '/ración)</span></div>' +
+        '</div>' +
+        '<div class="b-pills">' +
+          '<span class="store-tag st-consum">Consum: ' + fmtEur(shop.consumCost) + '</span>' +
+          '<span class="store-tag st-lidl">Lidl: ' + fmtEur(shop.lidlCost) + '</span>' +
+        '</div>';
+    }
+
+    function renderTabs(shop) {
+      var pending = shop.items.filter(function(i) { return !state.checked[i.key]; }).length;
+      document.getElementById('tabs').innerHTML =
+        '<button class="' + (state.tab === 'menu' ? 'on' : '') + '" data-tab="menu">📅 Menú</button>' +
+        '<button class="' + (state.tab === 'shop' ? 'on' : '') + '" data-tab="shop">🛒 Compra (' + pending + ')</button>' +
+        '<button class="' + (state.tab === 'recipes' ? 'on' : '') + '" data-tab="recipes">📖 ' + state.recipes.length + ' Recetas</button>';
+    }
+
+    function renderMenu() {
+      var h = '<div class="toolbar">' +
+        '<button class="btn-pill btn-gold" data-act="ultracheap">💸 Semana Ultra-Ahorro</button>' +
+        '<button class="btn-pill btn-green" data-act="autofill">✨ Variada Meal Prep</button>' +
+        '<button class="btn-pill" data-act="clearweek">🗑️ Vaciar</button>' +
+        '</div>';
+
+      DAYS.forEach(function(dayName, dIdx) {
+        var dayData = state.plan[dIdx] || {};
+        h += '<div class="day"><div class="day-hdr"><span class="day-title">' + dayName + '</span></div><div class="slots">';
+
+        ['comida', 'cena'].forEach(function(slot) {
+          var entry = dayData[slot];
+          var rec = entry ? getRecipe(entry.rid) : null;
+          var isPrep = entry && (entry.prepNext || (entry.isLeftoverOf !== undefined && entry.isLeftoverOf !== null));
+
+          h += '<div class="slot' + (isPrep ? ' prep' : '') + '" data-open="' + dIdx + ':' + slot + '">';
+          h += '<div class="slot-lbl"><span>' + (slot === 'comida' ? '☀️ Comida' : '🌙 Cena') + '</span><span>+</span></div>';
+          if (rec) {
+            var cost = recipeCost(rec);
+            h += '<div class="slot-name">' + rec.name + '</div>';
+            if (entry.isLeftoverOf !== undefined && entry.isLeftoverOf !== null) {
+              h += '<span class="badge b-prep">🥡 Tuppers trabajo + mamá</span>';
+            } else if (entry.prepNext && dIdx < 6) {
+              h += '<span class="badge b-prep">🍱 6 rac. · ' + fmtEur(cost * PREP_MULT) + '</span>';
+            } else {
+              h += '<span class="badge b-eur">' + rec.diet + ' · ' + fmtEur(cost) + '</span>';
+            }
+          } else {
+            h += '<div class="slot-empty">Elegir plato…</div>';
+          }
+          h += '</div>';
+        });
+
+        h += '</div></div>';
+      });
+      return h;
+    }
+
+    function renderShop(shop) {
+      var items = shop.items;
+      var f = state.storeFilter;
+      var filtered = items.filter(function(i) {
+        if (f === 'all') return true;
+        return i.st.toLowerCase() === f;
+      });
+
+      var h = '<div class="filter-bar">' +
+        '<button class="f-chip' + (f === 'all' ? ' on' : '') + '" data-sf="all">Todos (' + fmtEur(shop.totalCost) + ')</button>' +
+        '<button class="f-chip' + (f === 'consum' ? ' on' : '') + '" data-sf="consum">🧡 Consum (' + fmtEur(shop.consumCost) + ')</button>' +
+        '<button class="f-chip' + (f === 'lidl' ? ' on' : '') + '" data-sf="lidl">💙 Lidl (' + fmtEur(shop.lidlCost) + ')</button>' +
+        '<button class="f-chip" data-act="uncheck" style="margin-left:auto">↺ Destachar</button>' +
+        '</div>';
+
+      h += '<div class="toolbar" style="background:var(--card);padding:10px;border-radius:16px;border:1.5px solid var(--line)">' +
+        '<input id="exName" placeholder="Extra (café, fruta, papel…)" style="flex:1;min-width:120px">' +
+        '<input id="exPrice" type="number" step="0.1" placeholder="€" style="width:62px">' +
+        '<select id="exStore"><option value="Consum">Consum</option><option value="Lidl">Lidl</option></select>' +
+        '<button class="btn-green" data-act="addextra">+</button>' +
+        '</div>';
+
+      if (filtered.length === 0) {
+        return h + '<div class="cat-box" style="text-align:center;color:var(--mut);padding:24px">No hay ingredientes en esta vista. Elige platos en la pestaña Menú o pulsa "Variada Meal Prep".</div>';
+      }
+
+      var cats = ['Frutería', 'Refrigerados', 'Despensa', 'Panadería', 'Extras'];
+      cats.forEach(function(cat) {
+        var group = filtered.filter(function(i) { return i.cat === cat; });
+        if (!group.length) return;
+        var catSum = group.reduce(function(s, i) { return s + i.p; }, 0);
+        h += '<div class="cat-box"><div class="cat-title"><span>' + cat + '</span><span>' + fmtEur(catSum) + '</span></div>';
+        group.forEach(function(it) {
+          var done = !!state.checked[it.key];
+          var stClass = it.st === 'Lidl' ? 'st-lidl' : 'st-consum';
+          h += '<div class="item' + (done ? ' done' : '') + '" data-chk="' + it.key + '">' +
+            '<div style="display:flex;align-items:center;gap:10px">' +
+            '<div class="chk">' + (done ? '✓' : '') + '</div>' +
+            '<span class="iname"><b>' + (it.q ? it.q + ' ' + it.u + ' · ' : '') + '</b>' + it.n + '</span>' +
+            '</div>' +
+            '<div class="right-tags">' +
+            (it.p ? '<span class="price-tag">' + fmtEur(it.p) + '</span>' : '') +
+            '<span class="store-tag ' + stClass + '">' + it.st + '</span>' +
+            '</div></div>';
+        });
+        h += '</div>';
+      });
+      return h;
+    }
+
+    function filterRecipesList() {
+      var q = state.search.toLowerCase().trim();
+      return state.recipes.filter(function(r) {
+        if (state.dietFilter !== 'all' && r.diet.toLowerCase() !== state.dietFilter) return false;
+        if (!q) return true;
+        var inName = r.name.toLowerCase().indexOf(q) >= 0;
+        var inIng = r.ings.some(function(i) { return i.n.toLowerCase().indexOf(q) >= 0; });
+        return inName || inIng;
+      });
+    }
+
+    function renderRecipes() {
+      var list = filterRecipesList();
+      var h = '<div class="filter-bar">' +
+        '<button class="f-chip' + (state.dietFilter === 'all' ? ' on' : '') + '" data-df="all">Todas (' + state.recipes.length + ')</button>' +
+        '<button class="f-chip' + (state.dietFilter === 'vegano' ? ' on' : '') + '" data-df="vegano">🌱 Solo Veganas</button>' +
+        '<button class="f-chip' + (state.dietFilter === 'vegetariano' ? ' on' : '') + '" data-df="vegetariano">🧀 Vegetarianas</button>' +
+        '</div>' +
+        '<input id="recSearch" placeholder="🔍 Buscar (sobrasada, gloria carrión, heura, garden gourmet…)…" value="' + state.search.replace(/"/g, '&quot;') + '" style="width:100%;box-sizing:border-box;margin-bottom:12px">';
+
+      list.forEach(function(r) {
+        var c = recipeCost(r);
+        h += '<div class="day" style="padding:10px 12px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">' +
+          '<b>' + r.name + '</b>' +
+          '<div style="display:flex;gap:4px;flex-shrink:0">' +
+          '<span class="badge b-eur" style="margin:0">' + fmtEur(c) + '</span>' +
+          '<span class="badge b-veg" style="margin:0">' + r.diet + '</span>' +
+          '</div></div>' +
+          '<div style="font-size:12.5px;color:var(--mut);margin-top:5px">' +
+          r.ings.map(function(i) { return i.n + ' (' + i.st + ' ~' + fmtEur(i.p) + ')'; }).join(' · ') +
+          '</div></div>';
+      });
+      return h;
+    }
+
+    function renderModal() {
+      var root = document.getElementById('modalRoot');
+      if (!state.modal) { root.innerHTML = ''; return; }
+      var d = state.modal.day, slot = state.modal.slot;
+      var curEntry = (state.plan[d] && state.plan[d][slot]) || null;
+      var list = filterRecipesList();
+
+      var h = '<div class="modal-bg" data-act="closemodal"><div class="modal" onclick="event.stopPropagation()">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+        '<h2 style="margin:0;font-size:18px">' + DAYS[d] + ' · ' + (slot === 'comida' ? 'Comida' : 'Cena') + '</h2>' +
+        '<button data-act="closemodal" style="padding:4px 10px">✕</button></div>';
+
+      if (slot === 'cena' && d < 6) {
+        h += '<label class="toggle-prep">' +
+          '<span>🍱 Cantidad generosa: Cena hoy + 2 tuppers trabajo + ración mamá mañana (x3)</span>' +
+          '<input type="checkbox" id="prepCheck" ' + (state.prepFlag ? 'checked' : '') + ' style="width:22px;height:22px;flex-shrink:0">' +
+          '</label>';
+      }
+
+      if (curEntry) {
+        h += '<button class="btn-peach" data-act="clearmeal" style="width:100%;margin-bottom:10px">Quitar plato actual</button>';
+      }
+
+      h += '<input id="modalSearch" placeholder="🔍 Filtrar (sobrasada, heura, garden gourmet, pasta…)" value="' + state.search.replace(/"/g, '&quot;') + '" style="width:100%;box-sizing:border-box;margin-bottom:10px">';
+
+      list.forEach(function(r) {
+        var c = recipeCost(r);
+        h += '<div class="rec-opt" data-pick="' + r.id + '">' +
+          '<div><b>' + r.name + '</b><div style="font-size:12px;color:var(--mut)">' + r.diet + ' · ' + r.ings.length + ' ing.</div></div>' +
+          '<span class="badge b-eur" style="margin:0;flex-shrink:0">' + fmtEur(c) + '</span></div>';
+      });
+
+      h += '</div></div>';
+      root.innerHTML = h;
+    }
+
+    function render() {
+      var shop = buildShoppingList();
+      renderBudgetBar(shop);
+      renderTabs(shop);
+      var v = document.getElementById('view');
+      if (state.tab === 'menu') v.innerHTML = renderMenu();
+      else if (state.tab === 'shop') v.innerHTML = renderShop(shop);
+      else v.innerHTML = renderRecipes();
+      renderModal();
+    }
+
+    document.addEventListener('input', function(e) {
+      if (e.target.id === 'recSearch' || e.target.id === 'modalSearch') {
+        state.search = e.target.value;
+        var pos = e.target.selectionStart;
+        var id = e.target.id;
+        render();
+        var el = document.getElementById(id);
+        if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+      }
+    });
+
+    document.addEventListener('click', function(e) {
+      var t = e.target.closest('[data-tab],[data-open],[data-pick],[data-chk],[data-sf],[data-df],[data-act]');
+      if (!t) return;
+
+      if (t.dataset.tab) { state.tab = t.dataset.tab; render(); }
+      else if (t.dataset.open) {
+        var p = t.dataset.open.split(':');
+        state.modal = { day: +p[0], slot: p[1] };
+        renderModal();
+      }
+      else if (t.dataset.pick) {
+        var chk = document.getElementById('prepCheck');
+        var prep = chk ? chk.checked : false;
+        if (chk) state.prepFlag = prep;
+        assignMeal(state.modal.day, state.modal.slot, t.dataset.pick, prep);
+      }
+      else if (t.dataset.chk) {
+        var k = t.dataset.chk;
+        state.checked[k] = !state.checked[k];
+        saveState(); render();
+      }
+      else if (t.dataset.sf) { state.storeFilter = t.dataset.sf; render(); }
+      else if (t.dataset.df) { state.dietFilter = t.dataset.df; render(); }
+      else if (t.dataset.act) {
+        var a = t.dataset.act;
+        if (a === 'closemodal') { state.modal = null; renderModal(); }
+        else if (a === 'clearmeal') { clearMeal(state.modal.day, state.modal.slot); }
+        else if (a === 'autofill') { autoFillWeek(false); }
+        else if (a === 'ultracheap') { autoFillWeek(true); }
+        else if (a === 'clearweek') { state.plan = {}; state.checked = {}; saveState(); render(); toast('Semana limpia'); }
+        else if (a === 'uncheck') { state.checked = {}; saveState(); render(); toast('Lista destachada'); }
+        else if (a === 'addextra') {
+          var n = document.getElementById('exName').value.trim();
+          var pVal = parseFloat(document.getElementById('exPrice').value) || 0;
+          var st = document.getElementById('exStore').value;
+          if (!n) return;
+          state.extras.push({ n: n, p: pVal, st: st });
+          saveState(); render(); toast('+ Añadido a ' + st);
+        }
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
